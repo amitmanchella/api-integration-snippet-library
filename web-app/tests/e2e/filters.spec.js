@@ -68,3 +68,30 @@ test("opening a snippet keeps the current filters applied", async ({ page }) => 
   await expect(page.locator(".vendor-card.active")).toContainText("Stripe");
   expect(await names(page)).toEqual(withAll(["payments"]));
 });
+
+test("keyboard focus stays on a chip or star after toggling it", async ({ page }) => {
+  await page.goto("/");
+  await topicChip(page, "authentication").focus();
+  await page.keyboard.press("Enter");
+  await expect(topicChip(page, "authentication")).toHaveClass(/\bactive\b/);
+  await expect(topicChip(page, "authentication")).toBeFocused();
+
+  await star(page, "Stripe").focus();
+  await page.keyboard.press("Enter");
+  await expect(star(page, "Stripe")).toHaveAttribute("aria-pressed", "true");
+  await expect(star(page, "Stripe")).toBeFocused();
+  await expect(page.locator("#snippetView")).toBeEmpty();
+});
+
+test("selection is cleared when filters leave no matches", async ({ page }) => {
+  await page.goto("/");
+  await cards(page).filter({ hasText: "Stripe" }).click();
+  await expect(page.locator("#snippetView .code-block").first()).toBeVisible();
+  await topicChip(page, "repos").click();
+  await topicChip(page, "sms").click();
+  await expect(cards(page)).toHaveCount(0);
+  await topicChip(page, "repos").click();
+  await topicChip(page, "sms").click();
+  await expect(cards(page)).toHaveCount(vendors.length);
+  await expect(page.locator(".vendor-card.active")).toHaveCount(0);
+});
