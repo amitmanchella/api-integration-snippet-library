@@ -1,0 +1,9 @@
+node_modules/
+server/data/
+coverage/
+.env
+*.log
+infra/.terraform/
+infra/*.tfstate*
+infra/*.tfplan
+infra/*.tfvars

@@ -1,0 +1,51 @@
+#!/bin/bash
+set -euo pipefail
+dnf install -y docker
+systemctl enable --now docker
+mkdir -p /opt/snippet-library
+cat > /opt/snippet-library/start <<'START'
+#!/bin/bash
+set -euo pipefail
+aws ecr get-login-password --region '${region}' | docker login --username AWS --password-stdin '${registry}'
+docker pull '${image}'
+%{ if tier == "api" ~}
+device='/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${database_id}'
+for attempt in $(seq 1 120); do
+  test -b "$device" && break
+  sleep 2
+done
+test -b "$device"
+if ! blkid "$device"; then mkfs.ext4 "$device"; fi
+mkdir -p /var/lib/snippet-library
+mountpoint -q /var/lib/snippet-library || mount "$device" /var/lib/snippet-library
+chown 1000:1000 /var/lib/snippet-library
+umask 077
+aws secretsmanager get-secret-value --region '${region}' --secret-id '${secret_arn}' --query SecretString --output text | python3 -c 'import sys,json; values=json.load(sys.stdin); required=["SESSION_SECRET","STRIPE_API_KEY","TWILIO_API_KEY","GITHUB_API_KEY"]; assert all(isinstance(values.get(key),str) and values[key] and "\n" not in values[key] for key in required); print("\n".join(key+"="+values[key] for key in required))' > /run/snippet-library.env
+%{ endif ~}
+docker rm -f snippet-library-${tier} 2>/dev/null || true
+exec docker run --name snippet-library-${tier} --init \
+  --log-driver awslogs --log-opt awslogs-region='${region}' --log-opt awslogs-group='${log_group}' \
+  --publish '${port}:${port}' \
+%{ if tier == "api" ~}
+  --env-file /run/snippet-library.env --mount type=bind,source=/var/lib/snippet-library,target=/var/lib/snippet-library \
+%{ endif ~}
+  '${image}'
+START
+chmod 700 /opt/snippet-library/start
+cat > /etc/systemd/system/snippet-library.service <<'SERVICE'
+[Unit]
+Description=Snippet Library container
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+[Service]
+ExecStart=/opt/snippet-library/start
+ExecStop=/usr/bin/docker stop snippet-library-${tier}
+Restart=always
+RestartSec=30
+TimeoutStartSec=600
+[Install]
+WantedBy=multi-user.target
+SERVICE
+systemctl daemon-reload
+systemctl enable --now snippet-library
