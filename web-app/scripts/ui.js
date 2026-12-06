@@ -3,10 +3,41 @@ import { loadSnippet } from "./data.js";
 
 const resultsEl  = document.getElementById("vendorResults");
 const snippetEl  = document.getElementById("snippetView");
+const filtersEl  = document.getElementById("topicFilters");
 let activeVendor = null;
+let lastList = [];
+let lastOptions = {};
+
+/** Render one chip per unique topic plus a "Favourites" chip */
+export function renderTopicFilters(vendors, activeTopics, onToggle, showFavs, onFavToggle) {
+  filtersEl.textContent = "";
+  const topics = [...new Set(vendors.flatMap(v => v.topics))].sort();
+
+  topics.forEach(t => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip" + (activeTopics.has(t) ? " active" : "");
+    chip.dataset.topic = t;
+    chip.setAttribute("aria-pressed", String(activeTopics.has(t)));
+    chip.textContent = t;
+    chip.onclick = () => onToggle(t);
+    filtersEl.appendChild(chip);
+  });
+
+  const fav = document.createElement("button");
+  fav.type = "button";
+  fav.className = "chip fav-filter" + (showFavs ? " active" : "");
+  fav.setAttribute("aria-pressed", String(showFavs));
+  fav.textContent = "★ Favourites";
+  fav.onclick = () => onFavToggle();
+  filtersEl.appendChild(fav);
+}
 
 /** Render vendor cards from an array of metadata objects */
-export function renderVendorList(arr) {
+export function renderVendorList(arr, options = {}) {
+  lastList = arr;
+  lastOptions = options;
+  const { favourites = new Set(), onFavToggle } = options;
   resultsEl.textContent = "";
   if (!arr.length) {
     resultsEl.textContent = "No matches found.";
@@ -31,7 +62,26 @@ export function renderVendorList(arr) {
     lang.className = "vendor-lang";
     lang.textContent = v.language;
     title.appendChild(lang);
-    card.appendChild(title);
+
+    // Favourite toggle
+    const isFav = favourites.has(v.vendorName);
+    const favBtn = document.createElement("button");
+    favBtn.type = "button";
+    favBtn.className = "fav-btn";
+    favBtn.setAttribute("aria-pressed", String(isFav));
+    favBtn.setAttribute("aria-label", `${isFav ? "Remove" : "Add"} ${v.vendorName} ${isFav ? "from" : "to"} favourites`);
+    favBtn.textContent = isFav ? "★" : "☆";
+    favBtn.onclick = e => {
+      e.stopPropagation();
+      if (onFavToggle) onFavToggle(v.vendorName);
+    };
+    favBtn.onkeydown = e => e.stopPropagation();
+
+    const head = document.createElement("div");
+    head.className = "vendor-head";
+    head.appendChild(title);
+    head.appendChild(favBtn);
+    card.appendChild(head);
 
     // Topic chips
     const chips = document.createElement("div");
@@ -50,7 +100,7 @@ export function renderVendorList(arr) {
 /** Load, convert, and display a snippet with loading state */
 async function showSnippet(vendorMeta) {
   activeVendor = vendorMeta;
-  renderVendorList(window.allVendors || []); // re-render to highlight
+  renderVendorList(lastList, lastOptions); // re-render to highlight
   snippetEl.innerHTML = '<div class="loading-msg">Loading…</div>';
   try {
     const md = await loadSnippet(vendorMeta.snippetPath);
