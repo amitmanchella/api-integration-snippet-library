@@ -69,6 +69,24 @@ main {
   border-radius: 6px; padding: 0.2em 0.7em; font-size: .85em; margin-right: .4em;
   margin-bottom: 0.5em;
 }
+button.chip {
+  border: 1px solid transparent; font: inherit; font-size: .85em; cursor: pointer;
+  transition: background 0.2s, color 0.2s, border 0.2s;
+}
+button.chip:hover { border-color: var(--accent); }
+.chip.active { background: var(--accent); color: #fff; }
+main { flex-wrap: wrap; align-content: flex-start; }
+#topicFilters {
+  flex: 0 0 100%; box-sizing: border-box; padding: 1rem 1rem .5rem;
+  border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap;
+}
+main > #snippetView { flex-basis: 0; }
+.vendor-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.fav-btn {
+  background: none; border: none; cursor: pointer; font-size: 1.3rem; line-height: 1;
+  color: var(--chip-fg); padding: 0 .2rem;
+}
+.fav-btn:hover, .fav-btn[aria-pressed="true"] { color: #facc15; }
 #snippetView {
   flex: 1 1 auto; padding: 2.5rem 2rem; overflow-y: auto; min-width: 0;
   background: var(--bg);
