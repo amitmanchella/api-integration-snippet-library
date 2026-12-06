@@ -211,7 +211,17 @@ test("integration test reports unavailable providers", async (t) => {
     .expect(500);
 });
 test("administrator views runtime diagnostics without secrets", async () => {
-  const { body, text } = await admin.get("/api/admin/diagnostics").expect(200);
+  const secrets = {
+    sessionSecret: "test-session-secret-4f1c9a",
+    vendorKeys: {
+      stripe: "test-stripe-key-8d2e71",
+      twilio: "test-twilio-key-3b9c05",
+      github: "test-github-key-6a7f42",
+    },
+  };
+  const agent = request.agent(createApp(db, secrets));
+  await login(agent, "priya.shah@northstar.example");
+  const { body, text } = await agent.get("/api/admin/diagnostics").expect(200);
   assert.equal(body.service, "snippet-library");
   assert.equal(body.release, "3.8.0");
   assert.equal(body.runtime.node, process.version);
@@ -224,10 +234,9 @@ test("administrator views runtime diagnostics without secrets", async () => {
     "api_key",
   ])
     assert.ok(!text.includes(key), `diagnostics must not expose ${key}`);
-  const config = require("../config");
   for (const secret of [
-    config.sessionSecret,
-    ...Object.values(config.vendorKeys),
+    secrets.sessionSecret,
+    ...Object.values(secrets.vendorKeys),
   ])
     assert.ok(!text.includes(secret));
   for (const { api_key } of db
