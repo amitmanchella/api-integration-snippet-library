@@ -45,8 +45,20 @@ function filterVendors() {
 
 /** Re-render the filter bar and the vendor list */
 function update() {
+  const focusSel = focusedControlSelector();
   renderTopicFilters(allVendors, activeTopics, toggleTopic, showFavs, toggleFavFilter);
   renderVendorList(filterVendors(), { favourites, onFavToggle: toggleFavourite });
+  if (focusSel) document.querySelector(focusSel)?.focus();
+}
+
+/** Selector for the focused filter chip or star, so focus survives a re-render */
+function focusedControlSelector() {
+  const el = document.activeElement;
+  if (!el || !el.dataset) return null;
+  if (el.dataset.topic) return `#topicFilters [data-topic="${CSS.escape(el.dataset.topic)}"]`;
+  if (el.classList.contains("fav-filter")) return "#topicFilters .fav-filter";
+  if (el.dataset.vendor) return `.fav-btn[data-vendor="${CSS.escape(el.dataset.vendor)}"]`;
+  return null;
 }
 
 function toggleTopic(topic) {

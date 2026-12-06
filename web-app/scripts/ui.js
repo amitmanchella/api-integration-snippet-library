@@ -68,6 +68,7 @@ export function renderVendorList(arr, options = {}) {
     const favBtn = document.createElement("button");
     favBtn.type = "button";
     favBtn.className = "fav-btn";
+    favBtn.dataset.vendor = v.vendorName;
     favBtn.setAttribute("aria-pressed", String(isFav));
     favBtn.setAttribute("aria-label", `${isFav ? "Remove" : "Add"} ${v.vendorName} ${isFav ? "from" : "to"} favourites`);
     favBtn.textContent = isFav ? "★" : "☆";
