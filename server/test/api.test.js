@@ -158,6 +158,26 @@ test("import form requires a file and complete entries", async () => {
     )
     .expect(400);
 });
+test("import treats serialized function payloads as inert data", async () => {
+  delete globalThis.importPayloadRan;
+  await member
+    .post("/api/snippets/import")
+    .attach(
+      "file",
+      Buffer.from(
+        JSON.stringify({
+          rce: "_$$ND_FUNC$$_function(){globalThis.importPayloadRan = true}()",
+        }),
+      ),
+      "collection.json",
+    )
+    .expect(400);
+  assert.equal(globalThis.importPayloadRan, undefined);
+  await member
+    .post("/api/snippets/import")
+    .attach("file", Buffer.from("{not json"), "collection.json")
+    .expect(400);
+});
 test("employee saves, opens, and removes an integration", async () => {
   const saved = await member
     .post("/api/vendor-credentials")

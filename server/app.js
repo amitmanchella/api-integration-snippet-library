@@ -2,7 +2,6 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
-const serializer = require("node-serialize");
 const minimatch = require("minimatch");
 const path = require("node:path");
 const defaults = require("./config");
@@ -116,7 +115,12 @@ function createApp(db, overrides = {}) {
   app.post("/api/snippets/import", upload.single("file"), (req, res) => {
     if (!req.file)
       return res.status(400).json({ error: "Choose a snippet export file." });
-    const imported = serializer.unserialize(req.file.buffer.toString("utf8"));
+    let imported;
+    try {
+      imported = JSON.parse(req.file.buffer.toString("utf8"));
+    } catch {
+      return res.status(400).json({ error: "Upload a valid JSON export file." });
+    }
     const entries = Array.isArray(imported) ? imported : [imported];
     if (
       !entries.length ||
