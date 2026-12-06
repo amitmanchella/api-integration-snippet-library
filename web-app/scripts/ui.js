@@ -55,7 +55,40 @@ async function showSnippet(vendorMeta) {
   try {
     const md = await loadSnippet(vendorMeta.snippetPath);
     snippetEl.innerHTML = marked.parse(md);
+    addCopyButtons(snippetEl);
   } catch (err) {
     snippetEl.innerHTML = `<div style="color:#f87171;">${err.message}</div>`;
   }
+}
+
+/** Wrap each <pre> in a .code-block with a copy-to-clipboard button */
+function addCopyButtons(container) {
+  container.querySelectorAll("pre").forEach(pre => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-block";
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", "Copy code to clipboard");
+    let resetTimer;
+    btn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+      } catch {
+        btn.textContent = "Failed";
+      }
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        btn.textContent = "Copy";
+        btn.classList.remove("copied");
+      }, 1500);
+    };
+    wrapper.appendChild(btn);
+  });
 }
