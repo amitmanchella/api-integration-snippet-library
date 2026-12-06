@@ -62,7 +62,7 @@ test("workspace routes require an employee session", async () => {
   for (const route of [
     "/api/snippets",
     "/api/vendor-credentials",
-    "/api/diagnostics",
+    "/api/admin/diagnostics",
   ])
     await request(app).get(route).expect(401);
 });
@@ -210,10 +210,44 @@ test("integration test reports unavailable providers", async (t) => {
     .send({ url: "https://api.example.com/health" })
     .expect(500);
 });
-test("administrator views process information", async () => {
-  const { body } = await admin.get("/api/diagnostics").expect(200);
-  assert.equal(body.configuration.service, "snippet-library");
+test("administrator views runtime diagnostics without secrets", async () => {
+  const secrets = {
+    sessionSecret: "test-session-secret-4f1c9a",
+    vendorKeys: {
+      stripe: "test-stripe-key-8d2e71",
+      twilio: "test-twilio-key-3b9c05",
+      github: "test-github-key-6a7f42",
+    },
+  };
+  const agent = request.agent(createApp(db, secrets));
+  await login(agent, "priya.shah@northstar.example");
+  const { body, text } = await agent.get("/api/admin/diagnostics").expect(200);
+  assert.equal(body.service, "snippet-library");
+  assert.equal(body.release, "3.8.0");
   assert.equal(body.runtime.node, process.version);
+  assert.equal(typeof body.runtime.uptime, "number");
+  for (const key of [
+    "configuration",
+    "sessionSecret",
+    "vendorKeys",
+    "vendorCredentials",
+    "api_key",
+  ])
+    assert.ok(!text.includes(key), `diagnostics must not expose ${key}`);
+  for (const secret of [
+    secrets.sessionSecret,
+    ...Object.values(secrets.vendorKeys),
+  ])
+    assert.ok(!text.includes(secret));
+  for (const { api_key } of db
+    .prepare("SELECT api_key FROM vendor_credentials")
+    .all())
+    assert.ok(!text.includes(api_key));
+});
+test("members cannot read diagnostics", async () => {
+  await member.get("/api/admin/diagnostics").expect(403);
+  await member.get("/api/diagnostics").expect(404);
+  await admin.get("/api/diagnostics").expect(404);
 });
 test("administration is available only to administrators", async () => {
   for (const route of [
@@ -221,6 +255,7 @@ test("administration is available only to administrators", async () => {
     "customer-accounts",
     "audit-log",
     "integrations",
+    "diagnostics",
   ])
     await member.get("/api/admin/" + route).expect(403);
 });

@@ -68,13 +68,13 @@ All routes except health, sign-in, and sign-out require an employee session. JSO
 | GET, POST | `/api/vendor-credentials` | List your connections; save a connection |
 | GET, DELETE | `/api/vendor-credentials/:id` | Open or remove a connection |
 | POST | `/api/integrations/test` | Retrieve the response from a JSON `url` |
-| GET | `/api/diagnostics` | Runtime and process configuration |
 | GET, POST | `/api/admin/users` | List or create employee accounts |
 | PATCH | `/api/admin/users/:id` | Change an employee role |
 | GET | `/api/admin/integrations` | Integration choices for customer records |
 | GET, POST | `/api/admin/customer-accounts` | List or create customer accounts |
 | PUT | `/api/admin/customer-accounts/:id` | Edit a customer account |
 | GET | `/api/admin/audit-log` | Latest 100 workspace activities |
+| GET | `/api/admin/diagnostics` | Service release, environment, Node version, and uptime |
 
 Snippet writes and imports accept `title`, `vendor`, `language`, `tags` (comma-separated), and `markdown`. List sorting accepts `title`, `vendor`, `created_at`, and `updated_at`. A vendor selector such as `{stripe,twilio}` selects multiple vendors. Connection writes accept `vendor`, `label`, `api_key`, and `base_url`; customer writes accept `name`, `email`, `external_id`, `integration_id`, and `status` (`active`, `paused`, or `onboarding`).
 
