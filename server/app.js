@@ -263,24 +263,15 @@ function createApp(db, overrides = {}) {
       body,
     });
   });
-  app.get("/api/diagnostics", (_req, res) => {
-    const vendorCredentials = db
-      .prepare(
-        "SELECT vendor, label, api_key FROM vendor_credentials ORDER BY id",
-      )
-      .all();
-    res.json({
-      configuration: config,
-      runtime: {
-        node: process.version,
-        uptime: process.uptime(),
-        pid: process.pid,
-      },
-      vendorCredentials,
-    });
-  });
-
   app.use("/api/admin", adminOnly);
+  app.get("/api/admin/diagnostics", (_req, res) =>
+    res.json({
+      service: config.service,
+      release: config.release,
+      environment: config.environment,
+      runtime: { node: process.version, uptime: process.uptime() },
+    }),
+  );
   app.get("/api/admin/users", (_req, res) =>
     res.json({
       users: db

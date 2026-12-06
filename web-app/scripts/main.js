@@ -55,7 +55,7 @@ async function api(url, options = {}) {
 }
 function chrome() {
   navigation.innerHTML = user
-    ? `<a href="#library" data-page="library"><span>▦</span>Snippet library</a><a href="#integrations" data-page="integrations"><span>⇄</span>Integrations</a>${user.role === "admin" ? '<div class="workspace-label">MANAGE</div><a href="#admin/users" data-page="admin"><span>▤</span>Administration</a>' : ""}<a href="#diagnostics" data-page="diagnostics"><span>◷</span>Diagnostics</a><a href="#catalog" data-page="catalog"><span>⌘</span>Vendor catalog</a>`
+    ? `<a href="#library" data-page="library"><span>▦</span>Snippet library</a><a href="#integrations" data-page="integrations"><span>⇄</span>Integrations</a>${user.role === "admin" ? '<div class="workspace-label">MANAGE</div><a href="#admin/users" data-page="admin"><span>▤</span>Administration</a><a href="#diagnostics" data-page="diagnostics"><span>◷</span>Diagnostics</a>' : ""}<a href="#catalog" data-page="catalog"><span>⌘</span>Vendor catalog</a>`
     : '<a href="#library">▦ &nbsp; Snippet library</a>';
   account.innerHTML = user
     ? `<span class="avatar">${escape(
@@ -180,14 +180,16 @@ async function render() {
         html += `<div class="panel table-wrap"><table><thead><tr><th>Activity</th><th>Employee</th><th>Record</th><th>Date</th></tr></thead><tbody>${events.map((e) => `<tr><td>${escape(e.action)}</td><td>${escape(e.actor || "System")}</td><td>${escape(e.resource_type)} ${e.resource_id || ""}</td><td>${date(e.created_at)}</td></tr>`).join("")}</tbody></table></div>`;
       } else throw new Error("Page not found.");
     } else if (page === "diagnostics") {
-      const diagnostics = await api("/diagnostics");
+      if (user.role !== "admin")
+        throw new Error("Administrator access required.");
+      const diagnostics = await api("/admin/diagnostics");
       html =
         header(
           "OPERATIONS",
           "Workspace diagnostics",
           "Runtime information for integration support.",
         ) +
-        `<section class="panel"><h2>Process configuration</h2><pre>${escape(JSON.stringify(diagnostics, null, 2))}</pre></section>`;
+        `<section class="panel"><h2>Runtime</h2><pre>${escape(JSON.stringify(diagnostics, null, 2))}</pre></section>`;
     } else if (page === "catalog") {
       html =
         header(
