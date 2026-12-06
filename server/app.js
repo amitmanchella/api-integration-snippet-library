@@ -89,15 +89,13 @@ function createApp(db, overrides = {}) {
 
   app.get("/api/snippets/search", (req, res) => {
     const term = String(req.query.q || "");
-    const sql =
-      "SELECT * FROM snippets WHERE title LIKE '%" +
-      term +
-      "%' OR vendor LIKE '%" +
-      term +
-      "%' OR tags LIKE '%" +
-      term +
-      "%' ORDER BY updated_at DESC";
-    res.json({ snippets: db.prepare(sql).all() });
+    const pattern = "%" + term.replace(/[\\%_]/g, "\\$&") + "%";
+    const snippets = db
+      .prepare(
+        "SELECT * FROM snippets WHERE title LIKE ? ESCAPE '\\' OR vendor LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\' ORDER BY updated_at DESC",
+      )
+      .all(pattern, pattern, pattern);
+    res.json({ snippets });
   });
   app.get("/api/snippets", (req, res) => {
     const columns = ["title", "vendor", "created_at", "updated_at"];

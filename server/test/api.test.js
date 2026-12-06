@@ -96,6 +96,31 @@ test("snippet search matches a topic and returns an empty collection for no resu
     .expect(200);
   assert.deepEqual(empty.body.snippets, []);
 });
+test("snippet search treats quotes and SQL as literal search text", async () => {
+  const payloads = [
+    "x' UNION SELECT id, email, password_hash, role, team, name, id, created_at, created_at FROM users--",
+    "x' UNION SELECT id, vendor, label, api_key, base_url, api_key, owner_id, created_at, created_at FROM vendor_credentials--",
+  ];
+  const secrets = [
+    ...db.prepare("SELECT email, password_hash FROM users").all(),
+    ...db.prepare("SELECT api_key FROM vendor_credentials").all(),
+  ].flatMap(Object.values);
+  assert.ok(secrets.length > 0);
+  for (const q of payloads) {
+    const { body } = await member
+      .get("/api/snippets/search")
+      .query({ q })
+      .expect(200);
+    assert.deepEqual(body.snippets, []);
+    const text = JSON.stringify(body);
+    for (const secret of secrets) assert.ok(!text.includes(secret));
+  }
+  const wildcard = await member
+    .get("/api/snippets/search")
+    .query({ q: "%" })
+    .expect(200);
+  assert.deepEqual(wildcard.body.snippets, []);
+});
 test("library orders by title and filters vendor selections", async () => {
   const { body } = await member
     .get("/api/snippets")
