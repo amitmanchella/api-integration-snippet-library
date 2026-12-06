@@ -1,0 +1,11 @@
+{
+  "name": "snippet-library-web-app-tests",
+  "private": true,
+  "description": "End-to-end tests for the static web app in web-app/",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}

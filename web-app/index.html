@@ -6,14 +6,28 @@
   <title>API Integration Snippet Library</title>
   <link rel="icon" href="https://fav.farm/🔥" />
   <meta name="description" content="Curated, up-to-date API integration snippets for Stripe, Twilio, GitHub, and more." />
+  <script>
+    (function () {
+      var t;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
   <header>
-    <h1>API Integration Snippet Library</h1>
+    <div class="header-top">
+      <h1>API Integration Snippet Library</h1>
+      <button id="themeToggle" type="button" aria-label="Toggle light/dark theme"></button>
+    </div>
     <input id="searchBox" type="search" placeholder="Search vendor or topic…" autocomplete="off">
   </header>
   <main>
+    <div id="topicFilters" role="toolbar" aria-label="Filter by topic"></div>
     <aside id="vendorResults"></aside>
     <section id="snippetView" aria-live="polite"></section>
   </main>
