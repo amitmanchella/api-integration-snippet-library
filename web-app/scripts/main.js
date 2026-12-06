@@ -1,10 +1,12 @@
 // scripts/main.js
 import { loadIndex }  from "./data.js";
 import { renderVendorList } from "./ui.js";
+import { initThemeToggle } from "./theme.js";
 
 let allVendors = [];
 
 window.addEventListener("DOMContentLoaded", async () => {
+  initThemeToggle();
   try {
     const index = await loadIndex();
     allVendors = index.vendors; // Use .vendors property

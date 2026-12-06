@@ -51,11 +51,11 @@ export function renderVendorList(arr) {
 async function showSnippet(vendorMeta) {
   activeVendor = vendorMeta;
   renderVendorList(window.allVendors || []); // re-render to highlight
-  snippetEl.innerHTML = '<div style="color:#a1a1aa;font-size:1.1rem;">Loading…</div>';
+  snippetEl.innerHTML = '<div class="loading-msg">Loading…</div>';
   try {
     const md = await loadSnippet(vendorMeta.snippetPath);
     snippetEl.innerHTML = marked.parse(md);
   } catch (err) {
-    snippetEl.innerHTML = `<div style="color:#f87171;">${err.message}</div>`;
+    snippetEl.innerHTML = `<div class="error-msg">${err.message}</div>`;
   }
 }
