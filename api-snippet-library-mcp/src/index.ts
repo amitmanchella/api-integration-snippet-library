@@ -2,12 +2,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-// --- Dynamic Snippet Loading ---
-import path from "path";
-import { createRequire } from "module";
-const require = createRequire(import.meta.url);
-const { readVendors } = require("../../scripts/parseVendors.js");
+import { readVendors } from "./vendors.js";
 
+// --- Dynamic Snippet Loading ---
 const vendors = readVendors();
 
 function extractActionsFromSnippet(snippetContent: string) {

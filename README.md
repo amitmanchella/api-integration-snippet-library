@@ -55,6 +55,7 @@ api-integration-snippet-library/
    node build/index.js
    # or use your preferred method to run the built server
    ```
+   - Snippets are loaded from the repo's `vendors/` directory by default. Set `API_SNIPPET_VENDORS_DIR` to load them from another location.
 3. **Configure Claude Desktop:**
    - Point Claude Desktop to your MCP server (see below for config details).
    - Restart Claude Desktop to pick up the new server/tools.
