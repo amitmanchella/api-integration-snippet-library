@@ -177,6 +177,13 @@ test("employee saves, opens, and removes an integration", async () => {
   assert.equal(detail.body.credential.label, "Repository reports");
   await member.delete(`/api/vendor-credentials/${saved.body.id}`).expect(204);
 });
+test("employees cannot open another employee's integration", async () => {
+  const other = request.agent(app);
+  await login(other, "elena.rossi@northstar.example");
+  const response = await other.get("/api/vendor-credentials/1").expect(404);
+  assert.equal(response.body.credential, undefined);
+  await member.get("/api/vendor-credentials/1").expect(200);
+});
 test("linked customer accounts keep integrations in place", async () => {
   await member.delete("/api/vendor-credentials/1").expect(409);
   await member.get("/api/vendor-credentials/9999").expect(404);

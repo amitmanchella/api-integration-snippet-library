@@ -206,8 +206,8 @@ function createApp(db, overrides = {}) {
   );
   app.get("/api/vendor-credentials/:id", (req, res) => {
     const credential = db
-      .prepare("SELECT * FROM vendor_credentials WHERE id = ?")
-      .get(req.params.id);
+      .prepare("SELECT * FROM vendor_credentials WHERE id = ? AND owner_id = ?")
+      .get(req.params.id, req.user.id);
     if (!credential)
       return res.status(404).json({ error: "Integration not found." });
     res.json({ credential });
