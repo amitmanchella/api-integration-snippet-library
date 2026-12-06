@@ -173,10 +173,11 @@ test("import treats serialized function payloads as inert data", async () => {
     )
     .expect(400);
   assert.equal(globalThis.importPayloadRan, undefined);
-  await member
+  const malformed = await member
     .post("/api/snippets/import")
     .attach("file", Buffer.from("{not json"), "collection.json")
     .expect(400);
+  assert.equal(malformed.body.error, "Upload a valid JSON export file.");
 });
 test("employee saves, opens, and removes an integration", async () => {
   const saved = await member
