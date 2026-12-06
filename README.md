@@ -109,7 +109,7 @@ Configure a stdio client such as Claude Desktop with an absolute path:
 }
 ```
 
-The server discovers actions from `### Auth:`, `### Read:`, and `### Write:` headings in `vendors/*/snippet.md`. Existing tool names, including `test-echo`, are unchanged. To add a vendor, create its Markdown and metadata files, run `node scripts/generateMetadataIndex.js`, and restart the MCP process. [MCP walkthrough](https://www.loom.com/share/b2429b1bc9714d9eaee72f61ca86e467?sid=7415c62b-3489-4910-adcf-e9306b508e20).
+The server discovers actions from `### Auth:`, `### Read:`, and `### Write:` headings in `vendors/*/snippet.md`. Existing tool names, including `test-echo`, are unchanged. To add a vendor, create its Markdown and metadata files, run `node scripts/generateMetadataIndex.js`, and restart the MCP process. Set `API_SNIPPET_VENDORS_DIR` to load snippets from a vendors directory outside the repository. [MCP walkthrough](https://www.loom.com/share/b2429b1bc9714d9eaee72f61ca86e467?sid=7415c62b-3489-4910-adcf-e9306b508e20).
 
 ## Development checks
 
