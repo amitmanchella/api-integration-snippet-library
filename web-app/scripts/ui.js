@@ -42,6 +42,7 @@ export function renderVendorList(arr, options = {}) {
   if (!arr.length) {
     resultsEl.textContent = "No matches found.";
     snippetEl.textContent = "";
+    activeVendor = null;
     return;
   }
 
