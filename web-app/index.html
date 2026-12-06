@@ -1,26 +1,55 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>API Integration Snippet Library</title>
-  <link rel="icon" href="https://fav.farm/🔥" />
-  <meta name="description" content="Curated, up-to-date API integration snippets for Stripe, Twilio, GitHub, and more." />
-  <link rel="stylesheet" href="styles/main.css">
-</head>
-<body>
-  <header>
-    <h1>API Integration Snippet Library</h1>
-    <input id="searchBox" type="search" placeholder="Search vendor or topic…" autocomplete="off">
-  </header>
-  <main>
-    <aside id="vendorResults"></aside>
-    <section id="snippetView" aria-live="polite"></section>
-  </main>
-  <footer>
-    <span>Built for the Take-Home Deep Learning Project &mdash; <a href="https://github.com/amitmanchella/api-integration-snippet-library">View on GitHub</a></span>
-  </footer>
-  <script src="libs/marked.min.js"></script>
-  <script type="module" src="scripts/main.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snippet Library · Platform Engineering</title>
+    <meta
+      name="description"
+      content="Integration patterns, vendor connections, and customer operations for Northstar teams."
+    />
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <div id="shell">
+      <aside class="sidebar">
+        <a class="brand" href="#library"
+          ><span class="brand-mark">{ }</span
+          ><span>Snippet Library<small>NORTHSTAR / PLATFORM</small></span></a
+        >
+        <div class="workspace-label">WORKSPACE</div>
+        <nav id="navigation" aria-label="Main navigation"></nav>
+        <div class="sidebar-note">
+          <span class="status-dot"></span>Platform knowledge, shared.
+          <p>Maintained by the teams<br />who build on it.</p>
+          <span class="version">WORKSPACE RELEASE 3.8</span>
+        </div>
+      </aside>
+      <div class="workspace">
+        <header class="topbar">
+          <span
+            >Engineering <span class="divider">/</span> Integration
+            workspace</span
+          >
+          <div id="account"></div>
+        </header>
+        <div id="notice" role="status" aria-live="polite" hidden></div>
+        <main id="app" tabindex="-1">
+          <p class="empty">Opening workspace…</p>
+        </main>
+        <footer>
+          Snippet Library
+          <span
+            >Owned by Platform Engineering ·
+            <a
+              href="https://github.com/amitmanchella/api-integration-snippet-library"
+              >Repository</a
+            ></span
+          >
+        </footer>
+      </div>
+    </div>
+    <script src="libs/marked.min.js"></script>
+    <script type="module" src="scripts/main.js"></script>
+  </body>
 </html>

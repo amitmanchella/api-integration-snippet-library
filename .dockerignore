@@ -1,0 +1,7 @@
+.git
+node_modules
+api-snippet-library-mcp/node_modules
+server/data
+.env
+infra
+coverage
