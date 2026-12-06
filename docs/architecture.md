@@ -69,7 +69,7 @@ Seed data includes the repository guides and additional operational patterns. Se
 
 Production API proxy chain: **browser → ALB → Express**. Production static chain: **browser → ALB → Nginx**. Nginx does not proxy API requests. Express trusts one upstream proxy hop, matching the ALB topology; the ALB supplies forwarding headers. Private host ingress prevents browsers from reaching Express directly. If another proxy is introduced, the forwarding-header and trusted-hop configuration must be reviewed together. Local access has no forwarding proxy.
 
-The API container receives configuration from its process environment. Vendor connection records are maintained in the workspace database; these are distinct from process-level integration settings. Diagnostics provides process configuration for signed-in employee support workflows. Activity events include actor, action, resource type, resource ID, and time, rather than request bodies.
+The API container receives configuration from its process environment. Vendor connection records are maintained in the workspace database; these are distinct from process-level integration settings. Diagnostics (`/api/admin/diagnostics`) is limited to administrators and returns only service, release, environment, Node version, and uptime; it never includes secrets or vendor connection keys. Activity events include actor, action, resource type, resource ID, and time, rather than request bodies.
 
 ## Release and operations
 
