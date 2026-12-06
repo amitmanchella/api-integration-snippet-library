@@ -124,6 +124,10 @@ test("snippet search treats quotes and SQL as literal search text", async () => 
     .post("/api/snippets")
     .send({ ...snippet, title: "O'Brien 100%_refunds" })
     .expect(201);
+  await member
+    .post("/api/snippets")
+    .send({ ...snippet, title: "OXBrien 100%Xrefunds" })
+    .expect(201);
   for (const q of ["O'Brien", "100%_"]) {
     const found = await member
       .get("/api/snippets/search")
