@@ -120,6 +120,20 @@ test("snippet search treats quotes and SQL as literal search text", async () => 
     .query({ q: "%" })
     .expect(200);
   assert.deepEqual(wildcard.body.snippets, []);
+  await member
+    .post("/api/snippets")
+    .send({ ...snippet, title: "O'Brien 100%_refunds" })
+    .expect(201);
+  for (const q of ["O'Brien", "100%_"]) {
+    const found = await member
+      .get("/api/snippets/search")
+      .query({ q })
+      .expect(200);
+    assert.deepEqual(
+      found.body.snippets.map((s) => s.title),
+      ["O'Brien 100%_refunds"],
+    );
+  }
 });
 test("library orders by title and filters vendor selections", async () => {
   const { body } = await member
